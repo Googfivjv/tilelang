@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import shlex
+
 from tilelang.ascend.target import target_is_plain_ascend, target_is_pto
 from tilelang.backend.host_codegen import STANDARD_HOST_CODEGENS
 from tilelang.backend.module import BackendModule, register_backend
@@ -16,7 +18,7 @@ def tilelang_callback_ascend_compile(code, target, pass_config=None):
     """Compile AscendC source into a cached, executable CCE ELF."""
     cfg = pass_config or {}
     extra_flags = bisheng.normalize_options(cfg.get(PassConfigKey.TL_DEVICE_COMPILE_FLAGS))
-    options = ["-I" + TILELANG_TEMPLATE_PATH, *extra_flags]
+    options = shlex.join(["-I" + TILELANG_TEMPLATE_PATH, *extra_flags])
 
     target_arch = bisheng.get_target_npu_arch(target)
 
