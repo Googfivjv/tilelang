@@ -48,7 +48,6 @@ def find_bisheng_path() -> str:
     )
 
 
-@cache
 def get_bisheng_version() -> str:
     """Return the selected Bisheng's version line, cached for this process.
 
@@ -56,7 +55,12 @@ def get_bisheng_version() -> str:
     same Clang version. Ignore subsequent lines such as ``InstalledDir`` so
     relocating an identical compiler does not change its cache identity.
     """
-    command = [find_bisheng_path(), "--version"]
+    return _bisheng_version_for_path(os.path.abspath(find_bisheng_path()))
+
+
+@cache
+def _bisheng_version_for_path(path: str) -> str:
+    command = [path, "--version"]
     timeout = env.get_compile_timeout_seconds()
     try:
         output = subprocess.check_output(command, stderr=subprocess.STDOUT, text=True, timeout=timeout)

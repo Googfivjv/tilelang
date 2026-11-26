@@ -10,10 +10,10 @@ from tilelang.env import env
 
 @pytest.fixture(autouse=True)
 def reset_bisheng_version_cache(monkeypatch):
-    bisheng.get_bisheng_version.cache_clear()
+    bisheng._bisheng_version_for_path.cache_clear()
     monkeypatch.setattr(env, "TILELANG_COMPILE_TIMEOUT_SECONDS", "")
     yield
-    bisheng.get_bisheng_version.cache_clear()
+    bisheng._bisheng_version_for_path.cache_clear()
 
 
 def test_bisheng_version_preserves_build_identity_and_ignores_installation_path(monkeypatch, tmp_path):
@@ -34,8 +34,7 @@ def test_bisheng_version_preserves_build_identity_and_ignores_installation_path(
         compiler.parent.mkdir(parents=True)
         compiler.touch()
         monkeypatch.setenv("BISHENG_HOME", str(compiler_home))
-        # Simulate a fresh process using the same compiler at a different path.
-        bisheng.get_bisheng_version.cache_clear()
+        # Switching the installation must query its own executable in this process.
         assert bisheng.get_bisheng_version() == version
         assert bisheng.get_bisheng_version() == version
         assert queries[-1] == [str(compiler), "--version"]
